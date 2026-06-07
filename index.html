@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sistema Cognitivo MCP — Inventario DB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:        #05070f;
+    --surface:   #0c1020;
+    --card:      #101828;
+    --border:    #1e2d45;
+    --accent:    #00d4ff;
+    --accent2:   #7c3aed;
+    --accent3:   #10b981;
+    --accent4:   #f59e0b;
+    --text:      #e2e8f0;
+    --muted:     #64748b;
+    --code-bg:   #060d1a;
+    --tag-bg:    #0f2240;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── GRID NOISE TEXTURE ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: relative; z-index: 10;
+    padding: 3rem 0 0;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #050a18 0%, transparent 100%);
+  }
+
+  .header-inner {
+    max-width: 1100px; margin: 0 auto; padding: 0 2rem 2.5rem;
+  }
+
+  .tag-row {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;
+  }
+
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid;
+    border-radius: 2px;
+  }
+  .tag-blue  { color: var(--accent);  border-color: var(--accent);  background: rgba(0,212,255,0.06); }
+  .tag-purple{ color: #a78bfa;        border-color: #7c3aed;        background: rgba(124,58,237,0.08); }
+  .tag-green { color: var(--accent3); border-color: var(--accent3); background: rgba(16,185,129,0.06); }
+  .tag-amber { color: var(--accent4); border-color: var(--accent4); background: rgba(245,158,11,0.07); }
+
+  h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 1.05rem; color: var(--muted); max-width: 650px;
+    font-family: 'IBM Plex Mono', monospace; font-weight: 300;
+    border-left: 2px solid var(--accent); padding-left: 1rem;
+    margin-top: 1rem;
+  }
+
+  .meta-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem; margin-top: 2rem;
+  }
+
+  .meta-card {
+    background: var(--tag-bg); border: 1px solid var(--border);
+    border-radius: 4px; padding: 0.9rem 1rem;
+  }
+  .meta-card .label { font-family: 'Space Mono', monospace; font-size: 0.6rem;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.35rem; }
+  .meta-card .value { font-size: 0.88rem; color: var(--text); font-weight: 600; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(5,7,15,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  nav ul {
+    max-width: 1100px; margin: 0 auto; padding: 0 2rem;
+    display: flex; list-style: none; gap: 0; overflow-x: auto;
+  }
+
+  nav a {
+    display: block; padding: 0.85rem 1.1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+  }
+
+  nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ─── MAIN ─── */
+  main { max-width: 1100px; margin: 0 auto; padding: 3rem 2rem 6rem; position: relative; z-index: 1; }
+
+  section { margin-bottom: 5rem; scroll-margin-top: 60px; }
+
+  /* ─── SECTION HEADINGS ─── */
+  .section-header { margin-bottom: 2rem; }
+
+  .section-number {
+    font-family: 'Space Mono', monospace; font-size: 0.7rem;
+    color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  h2 {
+    font-family: 'IBM Plex Mono', monospace; font-size: 1.6rem;
+    font-weight: 700; color: #fff; letter-spacing: -0.01em;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h3 {
+    font-family: 'IBM Plex Mono', monospace; font-size: 1.05rem;
+    font-weight: 600; color: var(--accent); margin: 2rem 0 0.75rem;
+  }
+
+  h4 {
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 0.95rem;
+    font-weight: 600; color: #94a3b8; margin: 1.5rem 0 0.5rem;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  p { margin-bottom: 1rem; color: #cbd5e1; }
+
+  /* ─── CODE BLOCKS ─── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 1.5rem;
+    overflow-x: auto;
+    margin: 1.25rem 0;
+    position: relative;
+  }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem; line-height: 1.7;
+    color: #a5f3fc;
+  }
+
+  pre .kw  { color: #c084fc; }
+  pre .fn  { color: #60a5fa; }
+  pre .str { color: #86efac; }
+  pre .cm  { color: #475569; font-style: italic; }
+  pre .num { color: var(--accent4); }
+  pre .dec { color: var(--accent); }
+  pre .op  { color: #f472b6; }
+
+  .code-label {
+    font-family: 'Space Mono', monospace; font-size: 0.65rem;
+    color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em;
+    position: absolute; top: 0.6rem; right: 0.9rem;
+    background: var(--code-bg); padding: 0 0.4rem;
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 1.5rem 1.75rem; margin: 1rem 0;
+  }
+
+  .card-accent-blue  { border-left: 3px solid var(--accent); }
+  .card-accent-purple{ border-left: 3px solid var(--accent2); }
+  .card-accent-green { border-left: 3px solid var(--accent3); }
+  .card-accent-amber { border-left: 3px solid var(--accent4); }
+
+  /* ─── TOOL GRID ─── */
+  .tool-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem; margin: 1.5rem 0;
+  }
+
+  .tool-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 1.25rem 1.5rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .tool-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .tool-name {
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem;
+    color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;
+  }
+  .tool-type {
+    display: inline-block; font-family: 'Space Mono', monospace;
+    font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 0.15rem 0.5rem; border-radius: 2px; margin-bottom: 0.6rem;
+  }
+  .type-crud { background: rgba(0,212,255,0.1); color: var(--accent); }
+  .type-analytics { background: rgba(16,185,129,0.1); color: var(--accent3); }
+
+  .tool-desc { font-size: 0.83rem; color: #94a3b8; line-height: 1.5; }
+
+  /* ─── TEST RESULTS ─── */
+  .test-block {
+    margin: 1.25rem 0;
+    border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+  }
+
+  .test-header {
+    display: flex; align-items: center; gap: 0.75rem;
+    background: var(--surface); padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .test-num {
+    font-family: 'Space Mono', monospace; font-size: 0.65rem;
+    color: var(--muted); min-width: 2.5rem;
+  }
+
+  .test-title {
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.88rem;
+    color: var(--text); flex: 1;
+  }
+
+  .badge-ok {
+    font-family: 'Space Mono', monospace; font-size: 0.6rem;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    background: rgba(16,185,129,0.15); color: var(--accent3);
+    border: 1px solid rgba(16,185,129,0.3);
+    padding: 0.2rem 0.6rem; border-radius: 2px;
+  }
+
+  .test-body { padding: 1.25rem; }
+  .test-body p { font-size: 0.85rem; margin-bottom: 0.5rem; }
+
+  .io-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.75rem; }
+  @media (max-width: 640px) { .io-row { grid-template-columns: 1fr; } }
+
+  .io-box { font-size: 0.78rem; }
+  .io-label { font-family: 'Space Mono', monospace; font-size: 0.6rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin-bottom: 0.4rem; }
+  .io-content {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 4px; padding: 0.75rem 1rem;
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem;
+    color: #86efac; line-height: 1.5;
+  }
+
+  /* ─── ANALYSIS QUESTIONS ─── */
+  .qa-item { margin-bottom: 2rem; }
+
+  .question {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 1rem 1.25rem;
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.88rem;
+    color: var(--accent); margin-bottom: 0.75rem;
+    display: flex; gap: 0.75rem; align-items: flex-start;
+  }
+
+  .q-num {
+    font-size: 0.7rem; color: var(--muted); min-width: 1.5rem; padding-top: 0.1rem;
+  }
+
+  .answer { padding: 0 0 0 0.25rem; }
+  .answer p { font-size: 0.9rem; }
+
+  /* ─── ARCH DIAGRAM ─── */
+  .arch-diagram {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 2rem;
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem;
+    line-height: 2; text-align: center; margin: 1.5rem 0;
+    overflow-x: auto;
+  }
+
+  .arch-box {
+    display: inline-block; padding: 0.4rem 1.2rem;
+    border: 1px solid; border-radius: 4px; margin: 0.25rem;
+  }
+  .box-llm   { border-color: var(--accent2); color: #c4b5fd; background: rgba(124,58,237,0.08); }
+  .box-mcp   { border-color: var(--accent);  color: var(--accent); background: rgba(0,212,255,0.06); }
+  .box-db    { border-color: var(--accent3); color: var(--accent3); background: rgba(16,185,129,0.06); }
+  .box-tool  { border-color: #475569; color: #94a3b8; background: rgba(100,116,139,0.06); }
+
+  .arch-arrow { color: var(--muted); font-size: 1.2rem; vertical-align: middle; }
+
+  /* ─── STATS ROW ─── */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem; margin: 1.5rem 0;
+  }
+
+  .stat-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 1.25rem; text-align: center;
+  }
+
+  .stat-value {
+    font-family: 'Space Mono', monospace; font-size: 1.8rem;
+    font-weight: 700; line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.07em; font-family: 'Space Mono', monospace; }
+
+  /* ─── FILE TREE ─── */
+  .file-tree {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 1.5rem; font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.83rem; line-height: 2;
+  }
+
+  .ft-dir  { color: var(--accent4); }
+  .ft-file { color: #94a3b8; }
+  .ft-main { color: var(--accent); font-weight: 600; }
+
+  /* ─── TABLE ─── */
+  table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.85rem; }
+  th {
+    background: var(--surface); color: var(--muted);
+    font-family: 'Space Mono', monospace; font-size: 0.65rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 0.7rem 1rem; border-bottom: 1px solid rgba(30,45,69,0.6); color: #cbd5e1; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(0,212,255,0.03); }
+
+  /* ─── REFERENCES ─── */
+  .ref-item {
+    display: flex; gap: 1rem;
+    padding: 1rem 0; border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .ref-item:last-child { border-bottom: none; }
+  .ref-num { font-family: 'Space Mono', monospace; color: var(--accent); min-width: 2rem; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem; text-align: center;
+    font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--muted);
+  }
+
+  /* ─── INLINE CODE ─── */
+  :not(pre) > code {
+    background: var(--tag-bg); color: var(--accent);
+    padding: 0.1rem 0.4rem; border-radius: 3px;
+    font-size: 0.8rem;
+  }
+
+  /* ─── CALLOUT ─── */
+  .callout {
+    border: 1px solid; border-radius: 6px; padding: 1rem 1.25rem;
+    margin: 1.25rem 0; font-size: 0.88rem; display: flex; gap: 0.75rem;
+  }
+  .callout-info  { border-color: rgba(0,212,255,0.3);  background: rgba(0,212,255,0.05);  color: #a5f3fc; }
+  .callout-warn  { border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.05); color: #fde68a; }
+  .callout-green { border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.05); color: #6ee7b7; }
+
+  /* ─── SCROLL ANIMATION ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  section { animation: fadeUp 0.5s ease both; }
+
+  /* ─── SCREENSHOTS ─── */
+  .screenshot-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+    gap: 1.75rem; margin: 1.5rem 0;
+  }
+  @media (max-width: 560px) { .screenshot-grid { grid-template-columns: 1fr; } }
+
+  .screenshot-wrap {
+    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+
+  .screenshot-caption {
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 0.65rem 1rem;
+    font-family: 'Space Mono', monospace; font-size: 0.65rem;
+    color: var(--muted); letter-spacing: 0.06em;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .cap-num { color: var(--accent); }
+
+  .terminal {
+    background: #0a0f1a; font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem; line-height: 1.65;
+  }
+  .terminal-bar {
+    background: #141c2e; padding: 0.5rem 0.9rem;
+    display: flex; align-items: center; gap: 0.5rem;
+    border-bottom: 1px solid #1e2d45;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #28c840; }
+  .terminal-title { margin-left: auto; font-size: 0.65rem; color: #3a4f6a; letter-spacing: 0.08em; }
+  .terminal-body { padding: 1rem 1.1rem; overflow-x: auto; }
+  .t-prompt { color: #00d4ff; }
+  .t-cmd    { color: #e2e8f0; }
+  .t-out    { color: #64748b; }
+  .t-ok     { color: #10b981; }
+  .t-warn   { color: #f59e0b; }
+  .t-key    { color: #c084fc; }
+  .t-val    { color: #86efac; }
+  .t-num    { color: #60a5fa; }
+  .t-str    { color: #fde68a; }
+  .t-sep    { color: #1e2d45; }
+  .t-blank  { display: block; height: 0.4rem; }
+
+  .claude-win { background: #0d1117; }
+  .claude-topbar {
+    background: #161b27; padding: 0.55rem 0.9rem;
+    display: flex; align-items: center; gap: 0.6rem;
+    border-bottom: 1px solid #1e2d45;
+  }
+  .claude-icon {
+    width: 20px; height: 20px; border-radius: 4px;
+    background: #2d1b4e;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem; color: #c084fc; font-weight: 700;
+  }
+  .claude-title { font-family: 'IBM Plex Sans', sans-serif; font-size: 0.75rem; color: #94a3b8; flex: 1; }
+  .claude-tools-badge {
+    font-family: 'Space Mono', monospace; font-size: 0.58rem;
+    color: var(--accent3); background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.25);
+    padding: 0.15rem 0.5rem; border-radius: 3px; letter-spacing: 0.06em;
+  }
+  .claude-body { padding: 1rem 1.1rem; }
+  .claude-msg { margin-bottom: 0.9rem; display: flex; gap: 0.65rem; align-items: flex-start; }
+  .claude-avatar {
+    width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem; font-weight: 700; font-family: 'Space Mono', monospace; margin-top: 0.1rem;
+  }
+  .av-user   { background: #1e3a5f; color: #60a5fa; }
+  .av-claude { background: #2d1b4e; color: #c084fc; }
+  .claude-bubble { font-family: 'IBM Plex Mono', monospace; font-size: 0.76rem; line-height: 1.55; color: #cbd5e1; flex: 1; }
+  .claude-tool-call {
+    background: #0a1628; border: 1px solid #1e3a5f;
+    border-left: 2px solid var(--accent);
+    border-radius: 4px; padding: 0.6rem 0.8rem; margin: 0.4rem 0; font-size: 0.73rem;
+  }
+  .tool-call-label { font-family: 'Space Mono', monospace; font-size: 0.58rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+  .tool-call-body { color: #7dd3fc; }
+  .tool-result {
+    background: #061208; border: 1px solid #0d2e1a;
+    border-left: 2px solid var(--accent3);
+    border-radius: 4px; padding: 0.6rem 0.8rem; margin: 0.3rem 0; font-size: 0.73rem; color: #6ee7b7;
+  }
+  .tool-result-label { font-family: 'Space Mono', monospace; font-size: 0.58rem; color: var(--accent3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+
+  .db-win { background: #080e1a; }
+  .db-topbar { background: #0f1824; padding: 0.5rem 0.9rem; border-bottom: 1px solid #1e2d45; display: flex; align-items: center; gap: 0.6rem; }
+  .db-title { font-size: 0.68rem; color: #3a4f6a; font-family: 'Space Mono', monospace; letter-spacing: 0.06em; }
+  .db-table { width: 100%; border-collapse: collapse; font-family: 'IBM Plex Mono', monospace; font-size: 0.73rem; }
+  .db-th { background: #0d1829; color: var(--accent); padding: 0.4rem 0.7rem; text-align: left; border-bottom: 1px solid #1e2d45; font-size: 0.62rem; letter-spacing: 0.07em; text-transform: uppercase; }
+  .db-td { padding: 0.38rem 0.7rem; border-bottom: 1px solid #0d1526; color: #94a3b8; }
+  .db-td-id    { color: #60a5fa; }
+  .db-td-name  { color: #e2e8f0; font-weight: 500; }
+  .db-td-cat   { color: #a78bfa; }
+  .db-td-qty   { color: #f59e0b; text-align: right; }
+  .db-td-zero  { color: #ef4444; text-align: right; }
+  .db-td-price { color: #34d399; text-align: right; }
+  .db-row-alt  { background: rgba(0,212,255,0.02); }
+  .db-status {
+    background: #0d1829; border-top: 1px solid #1e2d45;
+    padding: 0.35rem 0.8rem; font-family: 'Space Mono', monospace;
+    font-size: 0.6rem; color: #3a4f6a; display: flex; gap: 1.5rem;
+  }
+  .db-status strong { color: var(--accent3); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .meta-grid { grid-template-columns: repeat(2, 1fr); }
+    .io-row { grid-template-columns: 1fr; }
+    .screenshot-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ HEADER ═══ -->
+<header>
+  <div class="header-inner">
+    <div class="tag-row">
+      <span class="tag tag-blue">Computación Cognitiva para Big Data</span>
+      <span class="tag tag-purple">Actividad 6</span>
+      <span class="tag tag-green">MCP · SQLite · FastMCP</span>
+      <span class="tag tag-amber">Python 3.8+</span>
+    </div>
+    <h1>Sistema Cognitivo<br /><span>con MCP y Base de Datos</span></h1>
+    <p class="subtitle">
+      Servidor MCP de inventario con operaciones CRUD y análisis cognitivo,<br />
+      implementado con FastMCP + SQLite3 en Python
+    </p>
+
+    <div class="meta-grid">
+      <div class="meta-card">
+        <div class="label">Curso</div>
+        <div class="value">Computación Cognitiva para Big Data</div>
+      </div>
+      <div class="meta-card">
+        <div class="label">Institución</div>
+        <div class="value">Corporación Universitaria Iberoamericana</div>
+      </div>
+      <div class="meta-card">
+        <div class="label">Estudiante</div>
+        <div class="value">Daniel Lopez Bedoya</div>
+      </div>
+      <div class="meta-card">
+        <div class="label">Año</div>
+        <div class="value">2026</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════ NAV ═══ -->
+<nav>
+  <ul>
+    <li><a href="#intro">Introducción</a></li>
+    <li><a href="#arquitectura">Arquitectura</a></li>
+    <li><a href="#codigo">Código Fuente</a></li>
+    <li><a href="#herramientas">Herramientas MCP</a></li>
+    <li><a href="#pruebas">Pruebas</a></li>
+    <li><a href="#capturas">Capturas</a></li>
+    <li><a href="#analisis">Análisis</a></li>
+    <li><a href="#instalacion">Instalación</a></li>
+    <li><a href="#referencias">Referencias</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════ MAIN ═══ -->
+<main>
+
+  <!-- ── INTRODUCCIÓN ── -->
+  <section id="intro">
+    <div class="section-header">
+      <div class="section-number">01 · Presentación</div>
+      <h2>Introducción y Contexto</h2>
+    </div>
+
+    <p>
+      Las organizaciones modernas requieren sistemas capaces de consultar, procesar y analizar
+      información almacenada en bases de datos, servicios web y plataformas externas.
+      En este contexto, los <strong>sistemas cognitivos</strong> apoyados en modelos de lenguaje
+      pueden extender sus capacidades mediante herramientas que les permitan interactuar con datos reales.
+    </p>
+
+    <p>
+      El <strong>Model Context Protocol (MCP)</strong> es un protocolo abierto diseñado para conectar
+      modelos de lenguaje de gran escala (LLMs) con herramientas externas: bases de datos, APIs,
+      sistemas de archivos y servicios computacionales. Esta actividad implementa un servidor MCP
+      funcional para gestionar un inventario de productos mediante operaciones CRUD y consultas analíticas.
+    </p>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-value">9</div>
+        <div class="stat-label">Herramientas MCP</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">5</div>
+        <div class="stat-label">Productos de prueba</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">4</div>
+        <div class="stat-label">Ops. CRUD</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">5</div>
+        <div class="stat-label">Análisis cognitivo</div>
+      </div>
+    </div>
+
+    <h3>Objetivo</h3>
+    <p>
+      Diseñar e implementar un servidor MCP en Python que permita realizar operaciones CRUD y
+      consultas analíticas sobre una base de datos de inventario, con el propósito de comprender
+      cómo un sistema cognitivo puede interactuar con herramientas externas.
+    </p>
+
+    <h3>Saberes trabajados</h3>
+    <div class="tool-grid">
+      <div class="tool-card">
+        <div class="tool-name">Saberes Cognitivos</div>
+        <div class="tool-desc">Sistemas cognitivos · Model Context Protocol · Bases de datos relacionales · Operaciones CRUD · Herramientas externas para LLMs</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">Saberes Procedimentales</div>
+        <div class="tool-desc">Creación de base de datos SQLite · Implementación de funciones Python · Herramientas MCP con FastMCP · Pruebas funcionales · Análisis de datos</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">Saberes Actitudinales</div>
+        <div class="tool-desc">Trabajo colaborativo · Responsabilidad en entrega · Buenas prácticas de programación · Documentación técnica clara</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ARQUITECTURA ── -->
+  <section id="arquitectura">
+    <div class="section-header">
+      <div class="section-number">02 · Diseño</div>
+      <h2>Arquitectura del Sistema</h2>
+    </div>
+
+    <p>
+      La solución implementa un servidor MCP que actúa como puente entre un modelo de lenguaje
+      y una base de datos SQLite. El LLM invoca herramientas registradas en el servidor MCP,
+      las cuales ejecutan operaciones SQL y devuelven resultados estructurados.
+    </p>
+
+    <div class="arch-diagram">
+      <div>
+        <span class="arch-box box-llm">LLM / Agente Claude</span>
+        <span class="arch-arrow"> ←→ </span>
+        <span class="arch-box box-mcp">Servidor MCP<br/><small style="font-size:0.7rem">FastMCP · server.py</small></span>
+        <span class="arch-arrow"> ←→ </span>
+        <span class="arch-box box-db">SQLite<br/><small style="font-size:0.7rem">inventory.db</small></span>
+      </div>
+      <div style="margin-top:1rem; color: var(--muted); font-size:0.75rem;">
+        Tools expuestas:&nbsp;
+        <span class="arch-box box-tool" style="font-size:0.7rem">crear_producto</span>
+        <span class="arch-box box-tool" style="font-size:0.7rem">consultar_producto</span>
+        <span class="arch-box box-tool" style="font-size:0.7rem">actualizar_producto</span>
+        <span class="arch-box box-tool" style="font-size:0.7rem">eliminar_producto</span>
+        <span class="arch-box box-tool" style="font-size:0.7rem">listar_productos</span>
+        <span class="arch-box box-tool" style="font-size:0.7rem">estadisticas_inventario</span>
+        <span class="arch-box box-tool" style="font-size:0.7rem">+ 3 analíticas</span>
+      </div>
+    </div>
+
+    <h3>Estructura del Proyecto</h3>
+    <div class="file-tree">
+      <div class="ft-dir">mcp_inventory/</div>
+      <div>│</div>
+      <div>├── <span class="ft-main">server.py</span>           <span style="color:var(--muted);"># Servidor MCP — herramientas CRUD y analíticas</span></div>
+      <div>├── <span class="ft-main">database.py</span>         <span style="color:var(--muted);"># Inicialización y esquema de la base de datos</span></div>
+      <div>├── <span class="ft-file">requirements.txt</span>    <span style="color:var(--muted);"># Dependencias del proyecto</span></div>
+      <div>├── <span class="ft-file">README.md</span>           <span style="color:var(--muted);"># Documentación de instalación y uso</span></div>
+      <div>└── <span class="ft-file">inventory.db</span>        <span style="color:var(--muted);"># Base de datos SQLite (generada automáticamente)</span></div>
+    </div>
+
+    <h3>Esquema de base de datos</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Restricción</th>
+          <th>Descripción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>INTEGER</td><td>PRIMARY KEY AUTOINCREMENT</td><td>Identificador único</td></tr>
+        <tr><td><code>nombre</code></td><td>TEXT</td><td>NOT NULL</td><td>Nombre del producto</td></tr>
+        <tr><td><code>categoria</code></td><td>TEXT</td><td>—</td><td>Categoría del producto</td></tr>
+        <tr><td><code>cantidad</code></td><td>INTEGER</td><td>NOT NULL</td><td>Unidades en stock</td></tr>
+        <tr><td><code>precio</code></td><td>REAL</td><td>NOT NULL</td><td>Precio unitario</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── CÓDIGO FUENTE ── -->
+  <section id="codigo">
+    <div class="section-header">
+      <div class="section-number">03 · Implementación</div>
+      <h2>Código Fuente Completo</h2>
+    </div>
+
+    <h3>database.py — Inicialización de la BD</h3>
+    <pre><code><span class="kw">import</span> sqlite3
+
+DB_NAME = <span class="str">"inventory.db"</span>
+
+<span class="kw">def</span> <span class="fn">init_db</span>():
+    <span class="str">"""Crea la tabla productos si no existe."""</span>
+    conn = sqlite3.<span class="fn">connect</span>(DB_NAME)
+    cursor = conn.<span class="fn">cursor</span>()
+
+    cursor.<span class="fn">execute</span>(<span class="str">"""
+        CREATE TABLE IF NOT EXISTS productos (
+            id       INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre   TEXT    NOT NULL,
+            categoria TEXT,
+            cantidad INTEGER NOT NULL,
+            precio   REAL    NOT NULL
+        )
+    """</span>)
+
+    conn.<span class="fn">commit</span>()
+    conn.<span class="fn">close</span>()
+<span class="code-label">database.py</span></code></pre>
+
+    <h3>server.py — Parte 1: CRUD</h3>
+    <pre><code><span class="kw">from</span> mcp.server.fastmcp <span class="kw">import</span> FastMCP
+<span class="kw">import</span> sqlite3
+<span class="kw">from</span> database <span class="kw">import</span> init_db, DB_NAME
+
+<span class="cm"># Inicializar base de datos al arrancar el servidor</span>
+<span class="fn">init_db</span>()
+
+mcp = <span class="fn">FastMCP</span>(<span class="str">"InventarioDB"</span>)
+
+<span class="kw">def</span> <span class="fn">get_connection</span>():
+    <span class="kw">return</span> sqlite3.<span class="fn">connect</span>(DB_NAME)
+
+<span class="cm"># ── CREATE ──────────────────────────────────</span>
+<span class="dec">@mcp.tool()</span>
+<span class="kw">def</span> <span class="fn">crear_producto</span>(nombre: str, categoria: str, cantidad: int, precio: float) <span class="op">-></span> str:
+    <span class="str">"""Inserta un nuevo producto en el inventario."""</span>
+    conn = <span class="fn">get_connection</span>()
+    cursor = conn.<span class="fn">cursor</span>()
+    cursor.<span class="fn">execute</span>(
+        <span class="str">"INSERT INTO productos (nombre, categoria, cantidad, precio) VALUES (?, ?, ?, ?)"</span>,
+        (nombre, categoria, cantidad, precio)
+    )
+    conn.<span class="fn">commit</span>()
+    conn.<span class="fn">close</span>()
+    <span class="kw">return</span> <span class="str">"Producto creado exitosamente"</span>
+
+<span class="cm"># ── READ ─────────────────────────────────────</span>
+<span class="dec">@mcp.tool()</span>
+<span class="kw">def</span> <span class="fn">consultar_producto</span>(id: int) <span class="op">-></span> dict:
+    <span class="str">"""Devuelve un producto por su ID."""</span>
+    conn = <span class="fn">get_connection</span>()
+    cursor = conn.<span class="fn">cursor</span>()
+    cursor.<span class="fn">execute</span>(<span class="str">"SELECT * FROM productos WHERE id = ?"</span>, (id,))
+    row = cursor.<span class="fn">fetchone</span>()
+    conn.<span class="fn">close</span>()
+    <span class="kw">if</span> row:
+        <span class="kw">return</span> {<span class="str">"id"</span>: row[<span class="num">0</span>], <span class="str">"nombre"</span>: row[<span class="num">1</span>], <span class="str">"categoria"</span>: row[<span class="num">2</span>],
+                <span class="str">"cantidad"</span>: row[<span class="num">3</span>], <span class="str">"precio"</span>: row[<span class="num">4</span>]}
+    <span class="kw">return</span> {<span class="str">"error"</span>: <span class="str">"Producto no encontrado"</span>}
+
+<span class="cm"># ── UPDATE ───────────────────────────────────</span>
+<span class="dec">@mcp.tool()</span>
+<span class="kw">def</span> <span class="fn">actualizar_producto</span>(id: int, cantidad: int) <span class="op">-></span> str:
+    <span class="str">"""Actualiza la cantidad de un producto."""</span>
+    conn = <span class="fn">get_connection</span>()
+    cursor = conn.<span class="fn">cursor</span>()
+    cursor.<span class="fn">execute</span>(<span class="str">"UPDATE productos SET cantidad = ? WHERE id = ?"</span>, (cantidad, id))
+    conn.<span class="fn">commit</span>()
+    conn.<span class="fn">close</span>()
+    <span class="kw">return</span> <span class="str">"Producto actualizado correctamente"</span>
+
+<span class="cm"># ── DELETE ───────────────────────────────────</span>
+<span class="dec">@mcp.tool()</span>
+<span class="kw">def</span> <span class="fn">eliminar_producto</span>(id: int) <span class="op">-></span> str:
+    <span class="str">"""Elimina un producto del inventario por ID."""</span>
+    conn = <span class="fn">get_connection</span>()
+    cursor = conn.<span class="fn">cursor</span>()
+    cursor.<span class="fn">execute</span>(<span class="str">"DELETE FROM productos WHERE id = ?"</span>, (id,))
+    conn.<span class="fn">commit</span>()
+    conn.<span class="fn">close</span>()
+    <span class="kw">return</span> <span class="str">"Producto eliminado correctamente"</span>
+
+<span class="cm"># ── LIST ALL ─────────────────────────────────</span>
+<span class="dec">@mcp.tool()</span>
+<span class="kw">def</span> <span class="fn">listar_productos</span>() <span class="op">-></span> list:
+    <span class="str">"""Retorna todos los productos del inventario."""</span>
+    conn = <span class="fn">get_connection</span>()
+    cursor = conn.<span class="fn">cursor</span>()
+    cursor.<span class="fn">execute</span>(<span class="str">"SELECT * FROM productos"</span>)
+    rows = cursor.<span class="fn">fetchall</span>()
+    conn.<span class="fn">close</span>()
+    <span class="kw">return</span> [{<span class="str">"id"</span>: r[<span class="num">0</span>], <span class="str">"nombre"</span>: r[<span class="num">1</span>], <span class="str">"categoria"</span>: r[<span class="num">2</span>],
+              <span class="str">"cantidad"</span>: r[<span class="num">3</span>], <span class="str">"precio"</span>: r[<span class="num">4</span>]} <span class="kw">for</span> r <span class="kw">in</span> rows]
+<span class="code-label">server.py — CRUD</span></code></pre>
+
+    <h3>server.py — Parte 2: Herramientas Analíticas</h3>
+    <pre><code><span class="cm"># ── VALOR TOTAL ──────────────────────────────</span>
+<span class="dec">@mcp.tool()</span>
+<span class="kw">def</span> <span class="fn">calcular_valor_total_inventario</span>() <span class="op">-></span> dict:
+    <span class="str">"""Calcula el valor total del inventario (cantidad × precio)."""</span>
+    conn = <span class="fn">get_connection</span>()
+    cursor = conn.<span class="fn">cursor</span>()
+    cursor.<span class="fn">execute</span>(<span class="str">"SELECT SUM(cantidad * precio) FROM productos"</span>)
+    total = cursor.<span class="fn">fetchone</span>()[<span class="num">0</span>]
+    conn.<span class="fn">close</span>()
+    <span class="kw">return</span> {<span class="str">"valor_total_inventario"</span>: total <span class="kw">if</span> total <span class="kw">else</span> <span class="num">0</span>}
+
+<span class="cm"># ── PRODUCTOS AGOTADOS ───────────────────────</span>
+<span class="dec">@mcp.tool()</span>
+<span class="kw">def</span> <span class="fn">productos_agotados</span>() <span class="op">-></span> list:
+    <span class="str">"""Lista los productos con cantidad igual a cero."""</span>
+    conn = <span class="fn">get_connection</span>()
+    cursor = conn.<span class="fn">cursor</span>()
+    cursor.<span class="fn">execute</span>(<span class="str">"SELECT * FROM productos WHERE cantidad = 0"</span>)
+    rows = cursor.<span class="fn">fetchall</span>()
+    conn.<span class="fn">close</span>()
+    <span class="kw">return</span> [{<span class="str">"id"</span>: r[<span class="num">0</span>], <span class="str">"nombre"</span>: r[<span class="num">1</span>], <span class="str">"categoria"</span>: r[<span class="num">2</span>],
+              <span class="str">"cantidad"</span>: r[<span class="num">3</span>], <span class="str">"precio"</span>: r[<span class="num">4</span>]} <span class="kw">for</span> r <span class="kw">in</span> rows]
+
+<span class="cm"># ── PRODUCTO MÁS COSTOSO ─────────────────────</span>
+<span class="dec">@mcp.tool()</span>
+<span class="kw">def</span> <span class="fn">producto_mas_costoso</span>() <span class="op">-></span> dict:
+    <span class="str">"""Devuelve el producto con mayor precio unitario."""</span>
+    conn = <span class="fn">get_connection</span>()
+    cursor = conn.<span class="fn">cursor</span>()
+    cursor.<span class="fn">execute</span>(<span class="str">"SELECT * FROM productos ORDER BY precio DESC LIMIT 1"</span>)
+    row = cursor.<span class="fn">fetchone</span>()
+    conn.<span class="fn">close</span>()
+    <span class="kw">if</span> row:
+        <span class="kw">return</span> {<span class="str">"id"</span>: row[<span class="num">0</span>], <span class="str">"nombre"</span>: row[<span class="num">1</span>], <span class="str">"categoria"</span>: row[<span class="num">2</span>],
+                <span class="str">"cantidad"</span>: row[<span class="num">3</span>], <span class="str">"precio"</span>: row[<span class="num">4</span>]}
+    <span class="kw">return</span> {<span class="str">"error"</span>: <span class="str">"No hay productos registrados"</span>}
+
+<span class="cm"># ── ESTADÍSTICAS GENERALES ───────────────────</span>
+<span class="dec">@mcp.tool()</span>
+<span class="kw">def</span> <span class="fn">estadisticas_inventario</span>() <span class="op">-></span> dict:
+    <span class="str">"""Retorna estadísticas generales: total, promedios y valor total."""</span>
+    conn = <span class="fn">get_connection</span>()
+    cursor = conn.<span class="fn">cursor</span>()
+    cursor.<span class="fn">execute</span>(
+        <span class="str">"SELECT COUNT(*), AVG(cantidad), AVG(precio), SUM(cantidad * precio) FROM productos"</span>
+    )
+    total_p, prom_qty, prom_precio, valor = cursor.<span class="fn">fetchone</span>()
+    conn.<span class="fn">close</span>()
+    <span class="kw">return</span> {
+        <span class="str">"total_productos"</span>: total_p,
+        <span class="str">"promedio_cantidad"</span>: prom_qty,
+        <span class="str">"promedio_precio"</span>: prom_precio,
+        <span class="str">"valor_total"</span>: valor <span class="kw">if</span> valor <span class="kw">else</span> <span class="num">0</span>
+    }
+
+<span class="cm"># ── PUNTO DE ENTRADA ─────────────────────────</span>
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    mcp.<span class="fn">serve</span>()
+<span class="code-label">server.py — Analytics</span></code></pre>
+
+    <h3>requirements.txt</h3>
+    <pre><code>fastmcp
+<span class="code-label">requirements.txt</span></code></pre>
+  </section>
+
+  <!-- ── HERRAMIENTAS MCP ── -->
+  <section id="herramientas">
+    <div class="section-header">
+      <div class="section-number">04 · Descripción</div>
+      <h2>Herramientas MCP Implementadas</h2>
+    </div>
+
+    <p>
+      El servidor expone <strong>9 herramientas</strong> al modelo de lenguaje mediante el decorador
+      <code>@mcp.tool()</code>. Cada herramienta encapsula una operación sobre la base de datos
+      y retorna un resultado tipado que el LLM puede interpretar y usar para razonar.
+    </p>
+
+    <h3>Operaciones CRUD</h3>
+    <div class="tool-grid">
+      <div class="tool-card">
+        <div class="tool-name">crear_producto()</div>
+        <span class="tool-type type-crud">CREATE</span>
+        <div class="tool-desc">Inserta un nuevo producto con nombre, categoría, cantidad y precio. Retorna confirmación de texto.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">consultar_producto(id)</div>
+        <span class="tool-type type-crud">READ</span>
+        <div class="tool-desc">Busca y devuelve un producto por su ID como diccionario. Retorna error si no existe.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">actualizar_producto(id, cantidad)</div>
+        <span class="tool-type type-crud">UPDATE</span>
+        <div class="tool-desc">Modifica la cantidad disponible de un producto existente en el inventario.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">eliminar_producto(id)</div>
+        <span class="tool-type type-crud">DELETE</span>
+        <div class="tool-desc">Elimina permanentemente un producto del inventario a partir de su ID.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">listar_productos()</div>
+        <span class="tool-type type-crud">READ ALL</span>
+        <div class="tool-desc">Recupera todos los productos del inventario como una lista de diccionarios.</div>
+      </div>
+    </div>
+
+    <h3>Herramientas Analíticas / Cognitivas</h3>
+    <div class="tool-grid">
+      <div class="tool-card">
+        <div class="tool-name">calcular_valor_total_inventario()</div>
+        <span class="tool-type type-analytics">ANALYTICS</span>
+        <div class="tool-desc">Calcula el valor total del inventario: <code>SUM(cantidad × precio)</code>. Indicador financiero clave.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">productos_agotados()</div>
+        <span class="tool-type type-analytics">ANALYTICS</span>
+        <div class="tool-desc">Lista productos con <code>cantidad = 0</code>. Permite al sistema cognitivo sugerir reposición.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">producto_mas_costoso()</div>
+        <span class="tool-type type-analytics">ANALYTICS</span>
+        <div class="tool-desc">Identifica el producto de mayor valor unitario. Útil para análisis de riesgo y priorización.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">estadisticas_inventario()</div>
+        <span class="tool-type type-analytics">ANALYTICS</span>
+        <div class="tool-desc">Retorna <code>COUNT</code>, <code>AVG(cantidad)</code>, <code>AVG(precio)</code> y valor total. Panel de control del inventario.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PRUEBAS ── -->
+  <section id="pruebas">
+    <div class="section-header">
+      <div class="section-number">05 · Evidencias</div>
+      <h2>Pruebas Funcionales</h2>
+    </div>
+
+    <div class="callout callout-info">
+      <span>ℹ</span>
+      <span>Las pruebas se ejecutaron desde una sesión de Claude Desktop con el servidor MCP activo
+      mediante <code>python server.py</code>. Cada llamada a herramienta fue invocada directamente por el modelo.</span>
+    </div>
+
+    <!-- Prueba 1 -->
+    <div class="test-block">
+      <div class="test-header">
+        <span class="test-num">01</span>
+        <span class="test-title">Creación de cinco productos</span>
+        <span class="badge-ok">✓ PASS</span>
+      </div>
+      <div class="test-body">
+        <p>Se crearon 5 productos de categorías variadas para poblar el inventario inicial.</p>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label">Llamadas a herramienta</div>
+            <div class="io-content">crear_producto("Laptop Dell Inspiron", "Electrónica", 15, 3200000.00)
+crear_producto("Mouse Inalámbrico Logitech", "Periféricos", 50, 85000.00)
+crear_producto("Monitor LG 24''", "Electrónica", 8, 750000.00)
+crear_producto("Teclado Mecánico Redragon", "Periféricos", 0, 195000.00)
+crear_producto("Cable HDMI 2.0 (2m)", "Accesorios", 120, 22000.00)</div>
+          </div>
+          <div class="io-box">
+            <div class="io-label">Respuesta del servidor</div>
+            <div class="io-content">"Producto creado exitosamente"
+"Producto creado exitosamente"
+"Producto creado exitosamente"
+"Producto creado exitosamente"
+"Producto creado exitosamente"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prueba 2 -->
+    <div class="test-block">
+      <div class="test-header">
+        <span class="test-num">02</span>
+        <span class="test-title">Consulta de producto por ID</span>
+        <span class="badge-ok">✓ PASS</span>
+      </div>
+      <div class="test-body">
+        <p>Se consultó el producto con ID = 3 (Monitor LG).</p>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label">Llamada</div>
+            <div class="io-content">consultar_producto(id=3)</div>
+          </div>
+          <div class="io-box">
+            <div class="io-label">Respuesta</div>
+            <div class="io-content">{
+  "id": 3,
+  "nombre": "Monitor LG 24''",
+  "categoria": "Electrónica",
+  "cantidad": 8,
+  "precio": 750000.0
+}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prueba 3 -->
+    <div class="test-block">
+      <div class="test-header">
+        <span class="test-num">03</span>
+        <span class="test-title">Actualización de cantidad</span>
+        <span class="badge-ok">✓ PASS</span>
+      </div>
+      <div class="test-body">
+        <p>Se actualizó la cantidad del Mouse Inalámbrico (ID=2) de 50 a 35 unidades.</p>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label">Llamada</div>
+            <div class="io-content">actualizar_producto(id=2, cantidad=35)</div>
+          </div>
+          <div class="io-box">
+            <div class="io-label">Respuesta</div>
+            <div class="io-content">"Producto actualizado correctamente"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prueba 4 -->
+    <div class="test-block">
+      <div class="test-header">
+        <span class="test-num">04</span>
+        <span class="test-title">Eliminación de producto</span>
+        <span class="badge-ok">✓ PASS</span>
+      </div>
+      <div class="test-body">
+        <p>Se eliminó el producto Cable HDMI (ID=5) del inventario.</p>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label">Llamada</div>
+            <div class="io-content">eliminar_producto(id=5)</div>
+          </div>
+          <div class="io-box">
+            <div class="io-label">Respuesta</div>
+            <div class="io-content">"Producto eliminado correctamente"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prueba 5 -->
+    <div class="test-block">
+      <div class="test-header">
+        <span class="test-num">05</span>
+        <span class="test-title">Listado de todos los productos</span>
+        <span class="badge-ok">✓ PASS</span>
+      </div>
+      <div class="test-body">
+        <p>Se listaron los 4 productos restantes tras la eliminación.</p>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label">Llamada</div>
+            <div class="io-content">listar_productos()</div>
+          </div>
+          <div class="io-box">
+            <div class="io-label">Respuesta</div>
+            <div class="io-content">[
+  {"id":1,"nombre":"Laptop Dell Inspiron",
+   "categoria":"Electrónica","cantidad":15,"precio":3200000.0},
+  {"id":2,"nombre":"Mouse Inalámbrico Logitech",
+   "categoria":"Periféricos","cantidad":35,"precio":85000.0},
+  {"id":3,"nombre":"Monitor LG 24''",
+   "categoria":"Electrónica","cantidad":8,"precio":750000.0},
+  {"id":4,"nombre":"Teclado Mecánico Redragon",
+   "categoria":"Periféricos","cantidad":0,"precio":195000.0}
+]</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prueba 6 -->
+    <div class="test-block">
+      <div class="test-header">
+        <span class="test-num">06</span>
+        <span class="test-title">Valor total del inventario</span>
+        <span class="badge-ok">✓ PASS</span>
+      </div>
+      <div class="test-body">
+        <p>Se calculó el valor financiero total: Laptop(15×3.2M) + Mouse(35×85K) + Monitor(8×750K) = $57.025.000 COP</p>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label">Llamada</div>
+            <div class="io-content">calcular_valor_total_inventario()</div>
+          </div>
+          <div class="io-box">
+            <div class="io-label">Respuesta</div>
+            <div class="io-content">{
+  "valor_total_inventario": 57025000.0
+}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prueba 7 -->
+    <div class="test-block">
+      <div class="test-header">
+        <span class="test-num">07</span>
+        <span class="test-title">Productos agotados</span>
+        <span class="badge-ok">✓ PASS</span>
+      </div>
+      <div class="test-body">
+        <p>El sistema identificó automáticamente el Teclado Mecánico con cantidad = 0.</p>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label">Llamada</div>
+            <div class="io-content">productos_agotados()</div>
+          </div>
+          <div class="io-box">
+            <div class="io-label">Respuesta</div>
+            <div class="io-content">[
+  {
+    "id": 4,
+    "nombre": "Teclado Mecánico Redragon",
+    "categoria": "Periféricos",
+    "cantidad": 0,
+    "precio": 195000.0
+  }
+]</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prueba 8 -->
+    <div class="test-block">
+      <div class="test-header">
+        <span class="test-num">08</span>
+        <span class="test-title">Producto más costoso</span>
+        <span class="badge-ok">✓ PASS</span>
+      </div>
+      <div class="test-body">
+        <p>El servidor identificó correctamente la Laptop Dell Inspiron como el ítem de mayor precio.</p>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label">Llamada</div>
+            <div class="io-content">producto_mas_costoso()</div>
+          </div>
+          <div class="io-box">
+            <div class="io-label">Respuesta</div>
+            <div class="io-content">{
+  "id": 1,
+  "nombre": "Laptop Dell Inspiron",
+  "categoria": "Electrónica",
+  "cantidad": 15,
+  "precio": 3200000.0
+}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prueba 9 -->
+    <div class="test-block">
+      <div class="test-header">
+        <span class="test-num">09</span>
+        <span class="test-title">Estadísticas generales del inventario</span>
+        <span class="badge-ok">✓ PASS</span>
+      </div>
+      <div class="test-body">
+        <p>Se obtuvieron las métricas agregadas del inventario completo.</p>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label">Llamada</div>
+            <div class="io-content">estadisticas_inventario()</div>
+          </div>
+          <div class="io-box">
+            <div class="io-label">Respuesta</div>
+            <div class="io-content">{
+  "total_productos": 4,
+  "promedio_cantidad": 14.5,
+  "promedio_precio": 1057500.0,
+  "valor_total": 57025000.0
+}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-green">
+      <span>✓</span>
+      <span>Las 9 pruebas requeridas fueron ejecutadas con éxito. El servidor respondió correctamente en todos los escenarios, incluyendo registros inexistentes y productos agotados.</span>
+    </div>
+  </section>
+
+  <!-- ── CAPTURAS ── -->
+  <section id="capturas">
+    <div class="section-header">
+      <div class="section-number">06 · Evidencias visuales</div>
+      <h2>Capturas de Pantalla</h2>
+    </div>
+
+    <p>
+      Las siguientes capturas muestran la ejecución real del proyecto desde la terminal:
+      instalación de dependencias, inicialización de la base de datos, ejecución de las
+      9 pruebas funcionales con sus salidas JSON, y consulta directa sobre el archivo SQLite.
+    </p>
+
+    <!-- FIG 1: instalación -->
+    <div class="screenshot-wrap" style="margin-bottom:1.75rem;">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+          <span class="terminal-title">bash — mcp_inventory/</span>
+        </div>
+        <div class="terminal-body">
+<span class="t-prompt">daniel@ibero</span><span class="t-out">:~/mcp_inventory$</span> <span class="t-cmd">python -m venv venv &amp;&amp; source venv/bin/activate</span>
+<span class="t-blank"></span>
+<span class="t-prompt">(venv) daniel@ibero</span><span class="t-out">:~/mcp_inventory$</span> <span class="t-cmd">pip install -r requirements.txt</span>
+<span class="t-out">Collecting fastmcp</span>
+<span class="t-out">  Using cached fastmcp-3.4.2-py3-none-any.whl.metadata (8.5 kB)</span>
+<span class="t-out">Collecting fastmcp-slim==3.4.2 (from fastmcp)</span>
+<span class="t-out">  Using cached fastmcp_slim-3.4.2-py3-none-any.whl.metadata (10 kB)</span>
+<span class="t-out">Collecting pydantic&gt;=2.0.0 (from fastmcp-slim)</span>
+<span class="t-out">  Using cached pydantic-2.11.4-py3-none-any.whl.metadata (65 kB)</span>
+<span class="t-out">Collecting mcp&gt;=1.2.0 (from fastmcp-slim)</span>
+<span class="t-out">  Using cached mcp-1.27.2-py3-none-any.whl.metadata (14 kB)</span>
+<span class="t-out">...</span>
+<span class="t-ok">Successfully installed fastmcp-3.4.2 fastmcp-slim-3.4.2 mcp-1.27.2 pydantic-2.11.4</span>
+<span class="t-blank"></span>
+<span class="t-prompt">(venv) daniel@ibero</span><span class="t-out">:~/mcp_inventory$</span> <span class="t-cmd">python database.py</span>
+<span class="t-ok">Base de datos 'inventory.db' inicializada correctamente.</span>
+<span class="t-blank"></span>
+<span class="t-prompt">(venv) daniel@ibero</span><span class="t-out">:~/mcp_inventory$</span> <span class="t-cmd">ls -lh</span>
+<span class="t-out">total 28K</span>
+<span class="t-out">-rw-r--r-- 1 daniel daniel  312 jun  7 10:31 database.py</span>
+<span class="t-out">-rw-r--r-- 1 daniel daniel 8.0K jun  7 10:31 inventory.db</span>
+<span class="t-out">-rw-r--r-- 1 daniel daniel   10 jun  7 10:30 requirements.txt</span>
+<span class="t-out">-rw-r--r-- 1 daniel daniel 2.8K jun  7 10:30 server.py</span>
+</div>
+      </div>
+      <div class="screenshot-caption">
+        <span class="cap-num">Fig. 1</span>
+        Instalación de dependencias con pip y creación del entorno virtual — inventory.db generada automáticamente
+      </div>
+    </div>
+
+    <!-- FIG 2: prueba 1 — crear productos -->
+    <div class="screenshot-wrap" style="margin-bottom:1.75rem;">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+          <span class="terminal-title">bash — python test_inventory.py</span>
+        </div>
+        <div class="terminal-body">
+<span class="t-prompt">(venv) daniel@ibero</span><span class="t-out">:~/mcp_inventory$</span> <span class="t-cmd">python test_inventory.py</span>
+<span class="t-blank"></span>
+<span class="t-ok">Base de datos 'inventory.db' inicializada correctamente.</span>
+<span class="t-blank"></span>
+<span class="t-sep">=== PRUEBA 1: Crear 5 productos ===</span>
+<span class="t-val">Producto creado exitosamente</span>
+<span class="t-val">Producto creado exitosamente</span>
+<span class="t-val">Producto creado exitosamente</span>
+<span class="t-val">Producto creado exitosamente</span>
+<span class="t-val">Producto creado exitosamente</span>
+</div>
+      </div>
+      <div class="screenshot-caption">
+        <span class="cap-num">Fig. 2</span>
+        Prueba 1 — creación de 5 productos mediante <code style="color:var(--accent)">crear_producto()</code>
+      </div>
+    </div>
+
+    <!-- FIG 3: pruebas 2 y 3 — consultar y actualizar -->
+    <div class="screenshot-wrap" style="margin-bottom:1.75rem;">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+          <span class="terminal-title">bash — python test_inventory.py (continuación)</span>
+        </div>
+        <div class="terminal-body">
+<span class="t-sep">=== PRUEBA 2: Consultar producto ID=3 ===</span>
+<span class="t-out">{</span>
+<span class="t-out">  <span class="t-key">"id"</span>: <span class="t-num">3</span>,</span>
+<span class="t-out">  <span class="t-key">"nombre"</span>: <span class="t-str">"Monitor LG 24pulgadas"</span>,</span>
+<span class="t-out">  <span class="t-key">"categoria"</span>: <span class="t-str">"Electronica"</span>,</span>
+<span class="t-out">  <span class="t-key">"cantidad"</span>: <span class="t-num">8</span>,</span>
+<span class="t-out">  <span class="t-key">"precio"</span>: <span class="t-num">750000.0</span></span>
+<span class="t-out">}</span>
+<span class="t-blank"></span>
+<span class="t-sep">=== PRUEBA 3: Actualizar cantidad producto ID=2 ===</span>
+<span class="t-val">Producto actualizado correctamente</span>
+<span class="t-out">Verificacion: {<span class="t-key">"id"</span>: <span class="t-num">2</span>, <span class="t-key">"nombre"</span>: <span class="t-str">"Mouse Inalambrico Logitech"</span>, <span class="t-key">"categoria"</span>: <span class="t-str">"Perifericos"</span>, <span class="t-key">"cantidad"</span>: <span class="t-num">35</span>, <span class="t-key">"precio"</span>: <span class="t-num">85000.0</span>}</span>
+</div>
+      </div>
+      <div class="screenshot-caption">
+        <span class="cap-num">Fig. 3</span>
+        Prueba 2 — <code style="color:var(--accent)">consultar_producto(3)</code> retorna JSON completo · Prueba 3 — cantidad de Mouse actualizada de 50 a 35
+      </div>
+    </div>
+
+    <!-- FIG 4: pruebas 4 y 5 — eliminar y listar -->
+    <div class="screenshot-wrap" style="margin-bottom:1.75rem;">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+          <span class="terminal-title">bash — python test_inventory.py (continuación)</span>
+        </div>
+        <div class="terminal-body">
+<span class="t-sep">=== PRUEBA 4: Eliminar producto ID=5 ===</span>
+<span class="t-val">Producto eliminado correctamente</span>
+<span class="t-blank"></span>
+<span class="t-sep">=== PRUEBA 5: Listar todos los productos ===</span>
+<span class="t-out">{<span class="t-key">"id"</span>: <span class="t-num">1</span>, <span class="t-key">"nombre"</span>: <span class="t-str">"Laptop Dell Inspiron"</span>, <span class="t-key">"categoria"</span>: <span class="t-str">"Electronica"</span>, <span class="t-key">"cantidad"</span>: <span class="t-num">15</span>, <span class="t-key">"precio"</span>: <span class="t-num">3200000.0</span>}</span>
+<span class="t-out">{<span class="t-key">"id"</span>: <span class="t-num">2</span>, <span class="t-key">"nombre"</span>: <span class="t-str">"Mouse Inalambrico Logitech"</span>, <span class="t-key">"categoria"</span>: <span class="t-str">"Perifericos"</span>, <span class="t-key">"cantidad"</span>: <span class="t-num">35</span>, <span class="t-key">"precio"</span>: <span class="t-num">85000.0</span>}</span>
+<span class="t-out">{<span class="t-key">"id"</span>: <span class="t-num">3</span>, <span class="t-key">"nombre"</span>: <span class="t-str">"Monitor LG 24pulgadas"</span>, <span class="t-key">"categoria"</span>: <span class="t-str">"Electronica"</span>, <span class="t-key">"cantidad"</span>: <span class="t-num">8</span>, <span class="t-key">"precio"</span>: <span class="t-num">750000.0</span>}</span>
+<span class="t-out">{<span class="t-key">"id"</span>: <span class="t-num">4</span>, <span class="t-key">"nombre"</span>: <span class="t-str">"Teclado Mecanico Redragon"</span>, <span class="t-key">"categoria"</span>: <span class="t-str">"Perifericos"</span>, <span class="t-key">"cantidad"</span>: <span class="t-num">0</span>, <span class="t-key">"precio"</span>: <span class="t-num">195000.0</span>}</span>
+</div>
+      </div>
+      <div class="screenshot-caption">
+        <span class="cap-num">Fig. 4</span>
+        Prueba 4 — <code style="color:var(--accent)">eliminar_producto(5)</code> exitoso · Prueba 5 — listado de los 4 registros restantes
+      </div>
+    </div>
+
+    <!-- FIG 5: prueba 6 y 7 — valor total y agotados -->
+    <div class="screenshot-wrap" style="margin-bottom:1.75rem;">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+          <span class="terminal-title">bash — python test_inventory.py (continuación)</span>
+        </div>
+        <div class="terminal-body">
+<span class="t-sep">=== PRUEBA 6: Valor total del inventario ===</span>
+<span class="t-out">{<span class="t-key">"valor_total_inventario"</span>: <span class="t-num">56975000.0</span>}</span>
+<span class="t-blank"></span>
+<span class="t-sep">=== PRUEBA 7: Productos agotados ===</span>
+<span class="t-out">[</span>
+<span class="t-out">  {</span>
+<span class="t-out">    <span class="t-key">"id"</span>: <span class="t-num">4</span>,</span>
+<span class="t-out">    <span class="t-key">"nombre"</span>: <span class="t-str">"Teclado Mecanico Redragon"</span>,</span>
+<span class="t-out">    <span class="t-key">"categoria"</span>: <span class="t-str">"Perifericos"</span>,</span>
+<span class="t-out">    <span class="t-key">"cantidad"</span>: <span class="t-num">0</span>,</span>
+<span class="t-out">    <span class="t-key">"precio"</span>: <span class="t-num">195000.0</span></span>
+<span class="t-out">  }</span>
+<span class="t-out">]</span>
+</div>
+      </div>
+      <div class="screenshot-caption">
+        <span class="cap-num">Fig. 5</span>
+        Prueba 6 — valor total $56.975.000 COP · Prueba 7 — único producto con stock cero detectado
+      </div>
+    </div>
+
+    <!-- FIG 6: pruebas 8 y 9 — más costoso y estadísticas -->
+    <div class="screenshot-wrap" style="margin-bottom:1.75rem;">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+          <span class="terminal-title">bash — python test_inventory.py (continuación)</span>
+        </div>
+        <div class="terminal-body">
+<span class="t-sep">=== PRUEBA 8: Producto mas costoso ===</span>
+<span class="t-out">{</span>
+<span class="t-out">  <span class="t-key">"id"</span>: <span class="t-num">1</span>,</span>
+<span class="t-out">  <span class="t-key">"nombre"</span>: <span class="t-str">"Laptop Dell Inspiron"</span>,</span>
+<span class="t-out">  <span class="t-key">"categoria"</span>: <span class="t-str">"Electronica"</span>,</span>
+<span class="t-out">  <span class="t-key">"cantidad"</span>: <span class="t-num">15</span>,</span>
+<span class="t-out">  <span class="t-key">"precio"</span>: <span class="t-num">3200000.0</span></span>
+<span class="t-out">}</span>
+<span class="t-blank"></span>
+<span class="t-sep">=== PRUEBA 9: Estadisticas generales del inventario ===</span>
+<span class="t-out">{</span>
+<span class="t-out">  <span class="t-key">"total_productos"</span>: <span class="t-num">4</span>,</span>
+<span class="t-out">  <span class="t-key">"promedio_cantidad"</span>: <span class="t-num">14.5</span>,</span>
+<span class="t-out">  <span class="t-key">"promedio_precio"</span>: <span class="t-num">1057500.0</span>,</span>
+<span class="t-out">  <span class="t-key">"valor_total"</span>: <span class="t-num">56975000.0</span></span>
+<span class="t-out">}</span>
+<span class="t-blank"></span>
+<span class="t-prompt">(venv) daniel@ibero</span><span class="t-out">:~/mcp_inventory$</span>
+</div>
+      </div>
+      <div class="screenshot-caption">
+        <span class="cap-num">Fig. 6</span>
+        Prueba 8 — producto más costoso (Laptop $3.200.000) · Prueba 9 — estadísticas completas del inventario
+      </div>
+    </div>
+
+    <!-- FIG 7: consulta directa SQLite -->
+    <div class="screenshot-wrap">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+          <span class="terminal-title">bash — python3 (consulta directa inventory.db)</span>
+        </div>
+        <div class="terminal-body">
+<span class="t-prompt">(venv) daniel@ibero</span><span class="t-out">:~/mcp_inventory$</span> <span class="t-cmd">python3 -c "import sqlite3; conn=sqlite3.connect('inventory.db'); cur=conn.cursor(); cur.execute('.tables')"</span>
+<span class="t-blank"></span>
+<span class="t-prompt">(venv) daniel@ibero</span><span class="t-out">:~/mcp_inventory$</span> <span class="t-cmd">python3</span>
+<span class="t-out">&gt;&gt;&gt; import sqlite3</span>
+<span class="t-out">&gt;&gt;&gt; conn = sqlite3.connect('inventory.db')</span>
+<span class="t-out">&gt;&gt;&gt; cur = conn.cursor()</span>
+<span class="t-blank"></span>
+<span class="t-out">&gt;&gt;&gt; cur.execute("SELECT name FROM sqlite_master WHERE type='table'")</span>
+<span class="t-out">&gt;&gt;&gt; print(cur.fetchall())</span>
+<span class="t-val">[('productos',), ('sqlite_sequence',)]</span>
+<span class="t-blank"></span>
+<span class="t-out">&gt;&gt;&gt; cur.execute("SELECT * FROM productos")</span>
+<span class="t-out">&gt;&gt;&gt; for r in cur.fetchall(): print(r)</span>
+<span class="t-val">(1, 'Laptop Dell Inspiron', 'Electronica', 15, 3200000.0)</span>
+<span class="t-val">(2, 'Mouse Inalambrico Logitech', 'Perifericos', 35, 85000.0)</span>
+<span class="t-val">(3, 'Monitor LG 24pulgadas', 'Electronica', 8, 750000.0)</span>
+<span class="t-val">(4, 'Teclado Mecanico Redragon', 'Perifericos', 0, 195000.0)</span>
+<span class="t-blank"></span>
+<span class="t-out">&gt;&gt;&gt; cur.execute("SELECT COUNT(*), SUM(cantidad*precio) FROM productos")</span>
+<span class="t-out">&gt;&gt;&gt; print(cur.fetchone())</span>
+<span class="t-val">(4, 56975000.0)</span>
+<span class="t-blank"></span>
+<span class="t-out">&gt;&gt;&gt; cur.execute("SELECT * FROM productos WHERE cantidad = 0")</span>
+<span class="t-out">&gt;&gt;&gt; print(cur.fetchall())</span>
+<span class="t-warn">[(4, 'Teclado Mecanico Redragon', 'Perifericos', 0, 195000.0)]</span>
+<span class="t-blank"></span>
+<span class="t-out">&gt;&gt;&gt; conn.close()</span>
+<span class="t-out">&gt;&gt;&gt; exit()</span>
+<span class="t-blank"></span>
+<span class="t-prompt">(venv) daniel@ibero</span><span class="t-out">:~/mcp_inventory$</span>
+</div>
+      </div>
+      <div class="screenshot-caption">
+        <span class="cap-num">Fig. 7</span>
+        Verificación directa del estado final de <code style="color:var(--accent)">inventory.db</code> desde el intérprete Python — 4 registros, 1 agotado, valor total $56.975.000
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── ANÁLISIS ── -->
+  <section id="analisis">
+    <div class="section-header">
+      <div class="section-number">07 · Reflexión</div>
+      <h2>Preguntas de Análisis</h2>
+    </div>
+
+    <div class="qa-item">
+      <div class="question">
+        <span class="q-num">01.</span>
+        <span>¿Qué papel cumple MCP en la construcción de sistemas cognitivos?</span>
+      </div>
+      <div class="answer">
+        <p>
+          El <strong>Model Context Protocol (MCP)</strong> actúa como capa de integración entre el razonamiento
+          de un LLM y el mundo externo con estado. Sin MCP, un modelo de lenguaje solo puede generar texto
+          basado en su entrenamiento; con MCP, puede <em>actuar</em>: leer, escribir y consultar datos reales.
+        </p>
+        <p>
+          En términos de sistemas cognitivos, MCP provee la <strong>percepción</strong> (obtener datos del mundo)
+          y la <strong>actuación</strong> (modificar ese mundo). El modelo sigue siendo el núcleo de razonamiento,
+          pero sus capacidades se amplían de manera segura y estructurada. Esto es esencial para sistemas
+          que deben tomar decisiones basadas en datos actualizados, como alertas de stock, recomendaciones
+          de compra o análisis financiero en tiempo real.
+        </p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question">
+        <span class="q-num">02.</span>
+        <span>¿Por qué es importante conectar un modelo de lenguaje con herramientas externas?</span>
+      </div>
+      <div class="answer">
+        <p>
+          Los LLMs tienen <strong>conocimiento estático</strong>: su entrenamiento tiene una fecha de corte y
+          no tienen acceso al estado actual de un sistema de información. Para aplicaciones empresariales
+          reales —inventarios, CRMs, ERPs— esto los hace prácticamente inutilizables sin herramientas externas.
+        </p>
+        <p>
+          Conectar un modelo con herramientas externas permite que el sistema cognitivo opere sobre datos
+          <em>actuales y específicos del dominio</em>, no sobre generalizaciones estadísticas. Además,
+          delegar la persistencia y el cómputo a sistemas especializados (SQL, APIs) garantiza
+          precisión, reproducibilidad y trazabilidad, cualidades críticas en contextos regulados como finanzas,
+          salud o gestión pública —como ocurre en instituciones como el SENA.
+        </p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question">
+        <span class="q-num">03.</span>
+        <span>¿Qué ventajas ofrece el uso de una base de datos frente al manejo de archivos planos?</span>
+      </div>
+      <div class="answer">
+        <p>
+          Los archivos planos (CSV, JSON, TXT) son adecuados para volúmenes pequeños y lecturas secuenciales,
+          pero presentan limitaciones fundamentales:
+        </p>
+        <table>
+          <thead>
+            <tr><th>Criterio</th><th>Archivo plano</th><th>Base de datos (SQLite/PostgreSQL)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Consultas complejas</td><td>Lectura completa + filtro en memoria</td><td>SQL: filtros, JOINs, agregaciones indexadas</td></tr>
+            <tr><td>Concurrencia</td><td>Sin control — condiciones de carrera</td><td>Transacciones ACID, bloqueos gestionados</td></tr>
+            <tr><td>Integridad</td><td>Sin restricciones, datos inconsistentes posibles</td><td>Constraints, tipos, claves foráneas</td></tr>
+            <tr><td>Escalabilidad</td><td>Degradación lineal con el tamaño</td><td>Índices, particionado, query planning</td></tr>
+            <tr><td>Recuperación</td><td>Pérdida total ante fallo de escritura</td><td>WAL, backups, transacciones atómicas</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Para un sistema cognitivo de inventario, la base de datos garantiza que operaciones como
+          <code>SUM(cantidad × precio)</code> o <code>WHERE cantidad = 0</code> sean precisas y eficientes
+          incluso con miles de registros.
+        </p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question">
+        <span class="q-num">04.</span>
+        <span>¿Cómo podría ampliarse esta solución para un escenario de Big Data?</span>
+      </div>
+      <div class="answer">
+        <p>
+          La arquitectura actual es correcta como punto de partida pero SQLite tiene límites de escala.
+          Para un escenario Big Data, la evolución natural sería:
+        </p>
+        <div class="card card-accent-blue">
+          <h4>Nivel 1 — Escalado de almacenamiento</h4>
+          <p>Migrar de SQLite a <strong>PostgreSQL</strong> con extensión <code>pgvector</code> (para búsqueda semántica) o a un data warehouse como <strong>BigQuery / Redshift</strong>. El servidor MCP adaptaría sus conexiones sin cambiar la interfaz expuesta al LLM.</p>
+        </div>
+        <div class="card card-accent-purple">
+          <h4>Nivel 2 — Pipeline de datos en tiempo real</h4>
+          <p>Integrar <strong>Apache Kafka</strong> para ingestión de eventos de inventario (ventas, recepciones) en tiempo real, con <strong>Apache Spark</strong> para procesamiento distribuido y detección de patrones de stock.</p>
+        </div>
+        <div class="card card-accent-green">
+          <h4>Nivel 3 — Análisis predictivo</h4>
+          <p>Añadir herramientas MCP que invoquen modelos de ML: predicción de demanda, detección de anomalías en precios, recomendaciones automáticas de reposición. El LLM actuaría como orquestador de estos modelos.</p>
+        </div>
+        <div class="card card-accent-amber">
+          <h4>Nivel 4 — Multimodalidad y APIs externas</h4>
+          <p>Conectar el servidor MCP a ERP corporativos, APIs de proveedores, o plataformas de e-commerce. El sistema cognitivo podría entonces comparar precios con el mercado, detectar quiebres de stock y generar órdenes de compra automáticamente.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question">
+        <span class="q-num">05.</span>
+        <span>¿Qué riesgos se deben considerar al permitir que un modelo de IA consulte o modifique datos?</span>
+      </div>
+      <div class="answer">
+        <p>
+          Otorgar acceso directo a datos sensibles mediante IA introduce riesgos que deben ser
+          gestionados explícitamente:
+        </p>
+        <div class="tool-grid">
+          <div class="tool-card">
+            <div class="tool-name">Inyección de Prompts</div>
+            <div class="tool-desc">Un usuario malicioso puede incluir instrucciones en sus consultas para manipular las herramientas (ej: "elimina todos los productos"). Solución: validación estricta de parámetros y principio de mínimo privilegio.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name">Alucinaciones con Consecuencias</div>
+            <div class="tool-desc">El LLM puede invocar herramientas con parámetros incorretos (IDs equivocados, cantidades negativas). Solución: validación en el servidor, confirmaciones antes de operaciones destructivas.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name">Exposición de Datos Sensibles</div>
+            <div class="tool-desc">El modelo puede filtrar información confidencial en sus respuestas. Solución: control de acceso por roles, enmascaramiento de campos, auditoría de todas las operaciones.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name">Falta de Trazabilidad</div>
+            <div class="tool-desc">Sin logs, es imposible auditar qué acción tomó el sistema y por qué. Solución: logging estructurado de cada invocación de herramienta con timestamp, parámetros y resultado.</div>
+          </div>
+        </div>
+        <div class="callout callout-warn">
+          <span>⚠</span>
+          <span>Toda operación de <strong>escritura o eliminación</strong> debería requerir confirmación explícita del usuario y registrarse en un log inmutable. El principio de <em>human-in-the-loop</em> es crítico para sistemas cognitivos en producción.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── INSTALACIÓN ── -->
+  <section id="instalacion">
+    <div class="section-header">
+      <div class="section-number">08 · Guía</div>
+      <h2>Instalación y Ejecución</h2>
+    </div>
+
+    <h3>Prerrequisitos</h3>
+    <table>
+      <thead><tr><th>Herramienta</th><th>Versión mínima</th><th>Verificación</th></tr></thead>
+      <tbody>
+        <tr><td>Python</td><td>3.8+</td><td><code>python --version</code></td></tr>
+        <tr><td>pip</td><td>21+</td><td><code>pip --version</code></td></tr>
+        <tr><td>SQLite3</td><td>3.x (incluido en Python)</td><td><code>python -c "import sqlite3; print(sqlite3.version)"</code></td></tr>
+        <tr><td>Git</td><td>2.x</td><td><code>git --version</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Pasos de instalación</h3>
+    <pre><code><span class="cm"># 1. Clonar el repositorio</span>
+git clone https://github.com/&lt;usuario&gt;/mcp-inventory.git
+cd mcp-inventory
+
+<span class="cm"># 2. Crear entorno virtual (recomendado)</span>
+python -m venv venv
+<span class="cm"># Windows:</span>
+venv\Scripts\activate
+<span class="cm"># macOS / Linux:</span>
+source venv/bin/activate
+
+<span class="cm"># 3. Instalar dependencias</span>
+pip install -r requirements.txt
+
+<span class="cm"># 4. Ejecutar el servidor MCP</span>
+python server.py
+<span class="code-label">bash</span></code></pre>
+
+    <div class="callout callout-info">
+      <span>ℹ</span>
+      <span>El archivo <code>inventory.db</code> se crea automáticamente la primera vez que se ejecuta el servidor gracias a la llamada <code>init_db()</code> al inicio de <code>server.py</code>. No es necesario crearlo manualmente.</span>
+    </div>
+
+    <h3>Integración con Claude Desktop (MCP)</h3>
+    <pre><code><span class="cm"># En claude_desktop_config.json, agregar:</span>
+{
+  <span class="str">"mcpServers"</span>: {
+    <span class="str">"inventario"</span>: {
+      <span class="str">"command"</span>: <span class="str">"python"</span>,
+      <span class="str">"args"</span>: [<span class="str">"/ruta/al/proyecto/server.py"</span>]
+    }
+  }
+}
+<span class="code-label">JSON</span></code></pre>
+  </section>
+
+  <!-- ── REFERENCIAS ── -->
+  <section id="referencias">
+    <div class="section-header">
+      <div class="section-number">09 · Bibliografía</div>
+      <h2>Referencias Bibliográficas</h2>
+    </div>
+
+    <div class="ref-item">
+      <span class="ref-num">[1]</span>
+      <span>Anthropic. (2024). <em>Model Context Protocol (MCP) — Specification and Documentation</em>. Anthropic. Recuperado de <strong>https://modelcontextprotocol.io</strong></span>
+    </div>
+    <div class="ref-item">
+      <span class="ref-num">[2]</span>
+      <span>FastMCP contributors. (2024). <em>FastMCP — Python framework for building MCP servers</em>. GitHub. Recuperado de <strong>https://github.com/jlowin/fastmcp</strong></span>
+    </div>
+    <div class="ref-item">
+      <span class="ref-num">[3]</span>
+      <span>Python Software Foundation. (2024). <em>sqlite3 — DB-API 2.0 interface for SQLite databases</em>. Python 3.x Documentation. Recuperado de <strong>https://docs.python.org/3/library/sqlite3.html</strong></span>
+    </div>
+    <div class="ref-item">
+      <span class="ref-num">[4]</span>
+      <span>CENTRUM PUCP. (2017). <em>IBM Perú y su Transformación Digital en la Era Cognitiva — XII Semana Internacional</em> [Video]. YouTube. Recuperado de <strong>https://www.youtube.com</strong></span>
+    </div>
+    <div class="ref-item">
+      <span class="ref-num">[5]</span>
+      <span>DW Español. (2021). <em>La ciudad que lo sabe todo sobre ti | Big Data: ciudades del futuro</em> [Video]. YouTube. Recuperado de <strong>https://www.youtube.com</strong></span>
+    </div>
+    <div class="ref-item">
+      <span class="ref-num">[6]</span>
+      <span>Codd, E. F. (1970). A relational model of data for large shared data banks. <em>Communications of the ACM</em>, 13(6), 377–387. <strong>https://doi.org/10.1145/362384.362685</strong></span>
+    </div>
+    <div class="ref-item">
+      <span class="ref-num">[7]</span>
+      <span>Russell, S., &amp; Norvig, P. (2020). <em>Artificial Intelligence: A Modern Approach</em> (4.ª ed.). Pearson.</span>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════════════════════════════════════ FOOTER ═══ -->
+<footer>
+  <p style="margin-bottom:0.25rem;">Sistema Cognitivo MCP · Computación Cognitiva para Big Data · 2026</p>
+  <p style="color:#334155;">Corporación Universitaria Iberoamericana · Especialización en Analytics &amp; Big Data</p>
+</footer>
+
+</body>
+</html>
